@@ -1,0 +1,70 @@
+name: Build and release skill
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pyyaml
+
+      - name: Validate skill
+        run: |
+          python -c "
+          import sys
+          sys.path.insert(0, '.')
+          from scripts.quick_validate import validate_skill
+          ok, msg = validate_skill('skills/themarketer-api-client')
+          print(msg)
+          if not ok:
+              sys.exit(1)
+          "
+
+      - name: Package skill
+        run: |
+          mkdir -p dist
+          python -m scripts.package_skill skills/themarketer-api-client dist
+
+      - name: List built artifacts
+        run: ls -la dist/
+
+      - name: Upload to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.skill
+          generate_release_notes: true
+          body: |
+            ## Install
+
+            ### Claude Code
+            ```
+            /plugin marketplace add ${{ github.repository }}
+            /plugin install themarketer-api-client@themarketer-api-client
+            /reload-plugins
+            ```
+
+            ### Claude.ai / Desktop
+            Download `themarketer-api-client.skill` below and upload via Customize → Skills → +.
+
+      - name: Upload artifact (for non-tag runs)
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: themarketer-api-client-skill
+          path: dist/*.skill

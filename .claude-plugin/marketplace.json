@@ -1,0 +1,25 @@
+{
+  "name": "themarketer-api-client",
+  "description": "Marketplace hosting the Claude skill for the themarketer/api-client PHP package.",
+  "owner": {
+    "name": "The Marketer",
+    "url": "https://github.com/the-marketer"
+  },
+  "plugins": [
+    {
+      "name": "themarketer-api-client",
+      "source": "./",
+      "description": "Claude skill for the themarketer/api-client PHP package — covers all 11 modules (orders, subscribers, campaigns, products, transactionals, reports, events, coupons, loyalty, reviews, mobilePush) plus Laravel integration, with exact payload schemas and gateway distinction (REST vs tracking).",
+      "category": "development",
+      "version": "1.0.0",
+      "author": {
+        "name": "The Marketer",
+        "url": "https://github.com/the-marketer"
+      },
+      "homepage": "https://github.com/the-marketer/claude-docs-skill",
+      "repository": "https://github.com/the-marketer/claude-docs-skill",
+      "license": "MIT",
+      "keywords": ["themarketer", "the-marketer", "api-client", "php", "laravel", "marketing", "skill"]
+    }
+  ]
+}

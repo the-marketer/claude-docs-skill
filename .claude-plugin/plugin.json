@@ -1,0 +1,13 @@
+{
+  "name": "themarketer-api-client",
+  "version": "1.0.0",
+  "description": "Claude skill for the themarketer/api-client PHP package — covers all 11 modules plus Laravel integration.",
+  "author": {
+    "name": "The Marketer",
+    "url": "https://github.com/the-marketer"
+  },
+  "homepage": "https://github.com/the-marketer/claude-docs-skill",
+  "repository": "https://github.com/the-marketer/claude-docs-skill",
+  "license": "MIT",
+  "keywords": ["themarketer", "the-marketer", "api-client", "php", "laravel", "marketing", "skill"]
+}

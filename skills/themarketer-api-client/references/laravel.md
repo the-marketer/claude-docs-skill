@@ -1,6 +1,6 @@
 # Laravel integration
 
-The package ships with first-class Laravel support: auto-discovered service provider, env-driven config, a facade, and a custom mail transport.
+The package ships with first-class Laravel support: auto-discovered service provider, env-driven config, a facade, a custom mail transport, and on boot a merged `themarketer` entry under `config('mail.mailers')` so the mailer is ready without hand-editing `config/mail.php` (overridable there if you need custom keys).
 
 ## Service provider
 
@@ -26,6 +26,8 @@ THEMARKETER_REST_URL=https://t.themarketer.com
 THEMARKETER_TRACKING_URL=https://t.themarketer.com
 THEMARKETER_MAX_RETRY_ATTEMPTS=1
 ```
+
+For the bundled `themarketer` mailer defaults (sender / reply-to fallbacks), Laravel’s usual vars apply: `MAIL_FROM_ADDRESS` and `MAIL_REPLY_TO_ADDRESS` (see **Mail transport** below).
 
 ## Publishing the package config (optional)
 
@@ -63,22 +65,21 @@ $config    = TheMarketer::config();
 
 ## Mail transport
 
-The provider registers a custom mail transport named `themarketer`, backed by `TheMarketerTransport`. It sends emails through `transactionals()` from this package.
+The provider wires mail in two steps:
 
-Add a mailer entry in `config/mail.php`:
+1. **Transport driver** — when Laravel resolves `mail.manager`, the provider extends it with a transport named `themarketer`, implemented by `TheMarketerTransport`. Sending goes through `transactionals()` in this package.
 
-```php
-'mailers' => [
-    // ...
-    'themarketer' => [
-        'transport' => 'themarketer',
-        'from'      => ['address' => env('MAIL_FROM_ADDRESS')],
-        'reply_to'  => ['address' => env('MAIL_REPLY_TO_ADDRESS')],
-    ],
-],
-```
+2. **Mailer config** — on boot, the provider merges a `themarketer` entry into `config('mail.mailers')` (see `ApiClientServiceProvider::registerTheMarketerMailerConfig()` in the package). Defaults:
 
-Make it the default mailer:
+   - `transport` => `themarketer`
+   - `from` => `['address' => env('MAIL_FROM_ADDRESS')]` — used only when the outgoing message does not set a sender
+   - `reply_to` => `['address' => env('MAIL_REPLY_TO_ADDRESS')]` — same for reply-to
+
+If you already define `mail.mailers.themarketer` in `config/mail.php`, the package merges **defaults first, then your array**, so **your keys override** the package defaults for overlapping keys.
+
+You normally **do not** need to duplicate the mailer block in `config/mail.php`; add or edit it only when you want different options than those defaults.
+
+Make it the default mailer in `.env`:
 
 ```dotenv
 MAIL_MAILER=themarketer
@@ -105,7 +106,7 @@ Mail::mailer('themarketer')->raw('Hello from Laravel', function ($message) {
 
 ### Sender / reply-to fallback
 
-If the outgoing message does not set `from` or `replyTo`, the transport uses values from the mailer config:
+If the outgoing message does not set `from` or `replyTo`, the transport reads them from the resolved mailer config (including the defaults merged into `mail.mailers.themarketer` above):
 
 - `from` may be a string email or `['address' => '...']`.
 - `reply_to` may be a string email or `['address' => '...']`.
@@ -125,7 +126,7 @@ The Laravel config is passed directly to `new Client([...])` and supports the sa
 
 ## Common pitfalls
 
-- The mail transport is named `themarketer` (lowercase). Don't confuse it with the facade alias `TheMarketer` (PascalCase).
+- The mail transport and mailer key are named `themarketer` (lowercase). Don't confuse that with the facade class `TheMarketer` (PascalCase).
 - The transport always uses `transactionals()` — for behavioral events from a Laravel app, use `TheMarketer::events()` directly. The mail transport is NOT a tracking channel.
 - The singleton is built once per request lifecycle. If you change env vars at runtime (which you shouldn't), you'll need to rebind the container or re-resolve manually.
 - For Laravel queueing, prefer `transactionals()->sendEmailAsync()` over Laravel's queue + `sendEmail` — it's already the queue endpoint server-side.

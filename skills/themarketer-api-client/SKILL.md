@@ -1,6 +1,6 @@
 ---
 name: themarketer-api-client
-description: Use whenever the user is integrating, calling, debugging, or writing PHP code that uses `themarketer/api-client` — The Marketer's official PHP API client (PHP 8.1+, Composer). Trigger on any mention of TheMarketer, The Marketer API, `themarketer/api-client`, the `Client` class with `customerId`/`restKey`/`trackingKey`, modules like `orders()`, `subscribers()`, `campaigns()`, `products()`, `transactionals()`, `reports()`, `events()`, `coupons()`, `loyalty()`, `reviews()`, `mobilePush()`, the package exceptions (`ValidationException`, `UnauthorizedException`, `CustomerNotFoundException`, `ApiException`), tracking events with `did`/`http_user_agent`/`remote_addr`, the Laravel `TheMarketer` facade, or the `themarketer` mail transport. Use this EVEN when the user describes the task without naming the package — e.g. "sync orders to my marketing platform from PHP", "send a tracking event from Laravel", "push subscribers in bulk", or "save a coupon". When the task is PHP + The Marketer, consult this skill.
+description: Use whenever the user is integrating, calling, debugging, or writing PHP code that uses `themarketer/api-client` — The Marketer's official PHP API client (PHP 8.1+, Composer). Trigger on any mention of TheMarketer, The Marketer API, `themarketer/api-client`, the `Client` class with `customerId`/`restKey`/`trackingKey`, modules like `orders()`, `subscribers()`, `campaigns()`, `products()`, `transactionals()`, `reports()`, `events()`, `coupons()`, `loyalty()`, `reviews()`, `mobilePush()`, the package exceptions (`ValidationException`, `UnauthorizedException`, `CustomerNotFoundException`, `ApiException`), tracking events with `did`/`http_user_agent`/`remote_addr`, the Laravel `TheMarketer` facade, the `themarketer` mail transport, or Laravel `mail.mailers.themarketer` / `MAIL_MAILER=themarketer` / `registerTheMarketerMailerConfig`-style boot wiring. Use this EVEN when the user describes the task without naming the package — e.g. "sync orders to my marketing platform from PHP", "send a tracking event from Laravel", "push subscribers in bulk", or "save a coupon". When the task is PHP + The Marketer, consult this skill.
 ---
 
 # The Marketer API Client (PHP)
@@ -145,7 +145,7 @@ Catch order matters: keep specific exceptions BEFORE `ApiException` (which is th
 
 1. Identify which module(s) the user's task touches (orders? events? subscribers?).
 2. Read the relevant `references/modules/<module>.md` IN FULL before writing code.
-3. If it's a Laravel-specific question (service provider, facade, mail transport, env vars), read `references/laravel.md`.
+3. If it's a Laravel-specific question (service provider, facade, mail transport, merged `mail.mailers.themarketer`, env vars), read `references/laravel.md`.
 4. If it's about errors or troubleshooting, read `references/errors.md`.
 5. If a method or parameter the user mentions is NOT in the references, do not invent it — say so and point them to https://the-marketer.github.io/api-client/docs/intro or the GitHub source.
 

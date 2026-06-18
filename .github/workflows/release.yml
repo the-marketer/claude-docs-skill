@@ -41,6 +41,8 @@ jobs:
           body: |
             ## Install
 
+            This plugin bundles two skills: `themarketer-api-client-php` (PHP/Laravel) and `themarketer-api-client-node` (Node.js/TypeScript). Installing the plugin makes both available; each triggers automatically based on the language context.
+
             ### Claude Code
             ```
             /plugin marketplace add ${{ github.repository }}
@@ -49,11 +51,13 @@ jobs:
             ```
 
             ### Claude.ai / Desktop
-            Download `themarketer-api-client.skill` below and upload via Customize → Skills → +.
+            Download the `.skill` file you need below and upload via Customize → Skills → +:
+            - `themarketer-api-client-php.skill` — PHP / Laravel
+            - `themarketer-api-client-node.skill` — Node.js / TypeScript
 
       - name: Upload artifact (for non-tag runs)
         if: "!startsWith(github.ref, 'refs/tags/v')"
         uses: actions/upload-artifact@v4
         with:
-          name: themarketer-api-client-skill
+          name: themarketer-api-client-skills
           path: dist/*.skill

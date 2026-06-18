@@ -1,6 +1,5 @@
 set shell := ["bash", "-uc"]
 
-skill_dir := "skills/themarketer-api-client"
 dist_dir  := "dist"
 python    := `command -v python3 || command -v python`
 
@@ -35,13 +34,33 @@ validate skill="":
     fi
     validate_one "$path"
 
-# Builds the .skill artifact into dist/ (runs validation first).
-package skill=skill_dir out=dist_dir:
-    mkdir -p {{out}}
-    {{python}} -m scripts.package_skill {{skill}} {{out}}
+# Packages skills into .skill artifacts in dist/ (validates each first).
+# With no argument: packages every skill under skills/.
+# With an argument: packages only that one (accepts a skill name or a path).
+package skill="" out=dist_dir:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p "{{out}}"
+    package_one() {
+        local path="$1"
+        echo "→ Packaging $path"
+        {{python}} -m scripts.package_skill "$path" "{{out}}"
+    }
+    if [[ -z "{{skill}}" ]]; then
+        failed=0
+        while IFS= read -r skill_md; do
+            package_one "$(dirname "$skill_md")" || failed=1
+        done < <(find skills -name SKILL.md -type f)
+        exit "$failed"
+    fi
+    path="{{skill}}"
+    if [[ ! -d "$path" && -d "skills/$path" ]]; then
+        path="skills/$path"
+    fi
+    package_one "$path"
 
 # Validates + packages — the full local pre-release check.
-build skill=skill_dir out=dist_dir: (validate skill) (package skill out)
+build skill="" out=dist_dir: (validate skill) (package skill out)
     @ls -la {{out}}
 
 # Removes built artifacts.

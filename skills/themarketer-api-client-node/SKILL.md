@@ -27,7 +27,7 @@ Every interaction follows the same five-step shape. If you find yourself doing s
 - Node.js `>=18` (uses native `fetch` — no extra HTTP dependency)
 - npm (or any compatible package manager)
 
-Install: `npm install @themarketer/api-client`
+Install: `npm install @the-marketer/api-client`
 
 ## Initialization — single canonical snippet
 
